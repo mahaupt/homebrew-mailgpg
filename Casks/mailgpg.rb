@@ -3,8 +3,8 @@
 # Version and sha256 are updated automatically by the release GitHub Action.
 
 cask "mailgpg" do
-  version "0.3.2"
-  sha256 "d1c4186b1adf038fd03def55977800e9f1b3db6310c800be46fc407fa82ef3aa"
+  version "0.3.3"
+  sha256 "374f1c7a660c5d7413990b973a99660d024fe24cad956d138a5309fb45ff6266"
 
   url "https://github.com/mahaupt/mailgpg/releases/download/v#{version}/MailGPG-#{version}.dmg"
   name "MailGPG"
@@ -56,6 +56,10 @@ cask "mailgpg" do
           if [ -z "$home" ] || [ -z "$uid" ]; then
             exit 1
           fi
+          /bin/launchctl bootout \
+            "gui/$uid" \
+            "$home/Library/LaunchAgents/com.mahaupt.mailgpg.plist" \
+            >/dev/null 2>&1 || true
           /bin/launchctl bootstrap \
             "gui/$uid" \
             "$home/Library/LaunchAgents/com.mahaupt.mailgpg.plist"
