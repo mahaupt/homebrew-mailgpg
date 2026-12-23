@@ -3,8 +3,8 @@
 # Version and sha256 are updated automatically by the release GitHub Action.
 
 cask "mailgpg" do
-  version "0.3.5"
-  sha256 "b2ca6761bb441a160c5402fbb3f379d98e02930dfb0ba95ffb1b40735b985302"
+  version "0.3.6"
+  sha256 "228e42d4e42d4d89d6365e740f15c8c563de31c07d51a62e3145dd0f929cd8b5"
 
   url "https://github.com/mahaupt/mailgpg/releases/download/v#{version}/MailGPG-#{version}.dmg"
   name "MailGPG"
@@ -20,55 +20,17 @@ cask "mailgpg" do
 
   app "MailGPG.app"
 
-  postflight do
-    plist_dir = "#{Dir.home}/Library/LaunchAgents"
-    plist_path = "#{plist_dir}/com.mahaupt.mailgpg.plist"
-
-    FileUtils.mkdir_p(plist_dir)
-
-    executable = "#{appdir}/MailGPG.app/Contents/MacOS/MailGPG"
-    plist_content = <<~XML
-      <?xml version="1.0" encoding="UTF-8"?>
-      <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-      <plist version="1.0">
-      <dict>
-        <key>Label</key>
-        <string>com.mahaupt.mailgpg</string>
-        <key>AssociatedBundleIdentifiers</key>
-        <string>com.mahaupt.MailGPG</string>
-        <key>ProgramArguments</key>
-        <array>
-          <string>#{executable}</string>
-        </array>
-        <key>KeepAlive</key>
-        <true/>
-        <key>MachServices</key>
-        <dict>
-          <key>com.mahaupt.mailgpg.gpgservice</key>
-          <true/>
-        </dict>
-      </dict>
-      </plist>
-    XML
-
-    File.write(plist_path, plist_content)
-    system_command "/bin/launchctl",
-      args: ["bootstrap", "gui/#{Process.uid}", plist_path],
-      print_stderr: false
-  end
-
-  uninstall_postflight do
-    plist_path = "#{Dir.home}/Library/LaunchAgents/com.mahaupt.mailgpg.plist"
-
-    if File.exist?(plist_path)
-      system_command "/bin/launchctl",
-        args: ["bootout", "gui/#{Process.uid}", plist_path],
-        print_stderr: false
-      FileUtils.rm_f(plist_path)
-    end
-  end
+  # The app registers its bundled helper when opened; Homebrew only stops it
+  # and cleans up any LaunchAgent plist written by older cask versions.
+  uninstall launchctl: "com.mahaupt.mailgpg",
+            quit:      "com.mahaupt.MailGPG",
+            delete:    "~/Library/LaunchAgents/com.mahaupt.mailgpg.plist"
 
   caveats <<~EOS
+    Open MailGPG.app once after every install or upgrade to register and start
+    its helper:
+      open /Applications/MailGPG.app
+
     To finish setup, enable the Mail extension:
       Mail → Settings → Extensions → MailGPG ✓
 
