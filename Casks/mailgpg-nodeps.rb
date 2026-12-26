@@ -3,8 +3,8 @@
 # Version and sha256 are updated automatically by the release GitHub Action.
 
 cask "mailgpg-nodeps" do
-  version "0.3.7"
-  sha256 "4d0360e7e4e7c18fa4e32dfba9b06fd0ca3d0b144b365db7cbf9ec04548c5b1e"
+  version "0.3.8"
+  sha256 "7435955ad7058d36b8ab978e9392e01f9a8896542fe094b8f5bce1df10f3a8e3"
 
   url "https://github.com/mahaupt/mailgpg/releases/download/v#{version}/MailGPG-#{version}.dmg"
   name "MailGPG"
